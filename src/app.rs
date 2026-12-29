@@ -43,7 +43,8 @@ impl Hooks for App {
         create_app::<Self, Migrator>(mode, environment, config).await
     }
 
-    async fn initializers(_ctx: &AppContext) -> Result<Vec<Box<dyn Initializer>>> {
+    async fn initializers(ctx: &AppContext) -> Result<Vec<Box<dyn Initializer>>> {
+        send_startup_notification(ctx).await;
         Ok(vec![])
     }
 
@@ -70,5 +71,35 @@ impl Hooks for App {
         db::seed::<users::ActiveModel>(&ctx.db, &base.join("users.yaml").display().to_string())
             .await?;
         Ok(())
+    }
+}
+
+/// Opt-in smoke check for SMTP wiring: when
+/// `NOTIFY_RUST_APP_STARTUP_EMAIL` is set, its value is the recipient of
+/// a one-shot startup email. Failures are logged, never fatal.
+async fn send_startup_notification(ctx: &AppContext) {
+    let Ok(to) = std::env::var("NOTIFY_RUST_APP_STARTUP_EMAIL") else {
+        return;
+    };
+    if to.is_empty() {
+        return;
+    }
+    let Some(mailer) = ctx.mailer.as_ref() else {
+        tracing::warn!("NOTIFY_RUST_APP_STARTUP_EMAIL set but no mailer is configured");
+        return;
+    };
+    let text = format!("rust-web-api started (environment: {:?})", ctx.environment);
+    match mailer
+        .mail(&loco_rs::mailer::Email {
+            to: to.clone(),
+            subject: "rust-web-api startup".to_string(),
+            text: text.clone(),
+            html: format!("<p>{text}</p>"),
+            ..Default::default()
+        })
+        .await
+    {
+        Ok(()) => tracing::info!(to, "startup notification email sent"),
+        Err(e) => tracing::error!(to, error = %e, "startup notification email failed"),
     }
 }

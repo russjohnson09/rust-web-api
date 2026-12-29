@@ -36,6 +36,12 @@ Transactional email (welcome, password reset, magic link) is sent via
    `MAILER_*` values other than the password have Resend-correct
    defaults in `config/production.yaml`.
 
+4. Optional startup check: set `NOTIFY_RUST_APP_STARTUP_EMAIL` to an
+   address and the app sends it a "rust-web-api startup" mail on every
+   boot - a one-line proof SMTP is wired correctly (logged, non-fatal).
+   Works locally too: set it while running the dev mailer and the mail
+   lands in mailpit.
+
 ## Local dev
 
 `config/development.yaml` points at localhost:1025 - run a catcher
