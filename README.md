@@ -8,7 +8,8 @@ backed by Neon Postgres.
 
 | Route | Method | Description |
 |---|---|---|
-| `/` | GET | Banner |
+| `/` | GET | Splash page (HTML, from `content/pages/index.md`) |
+| `/{page}` | GET | Any other markdown page in `content/pages/` |
 | `/health` | GET | `{"status":"ok"}` for platform health checks |
 | `/status` | GET | `build_time` + `git_sha` of the running build |
 | `/_health`, `/_ping` | GET | Loco built-ins |
@@ -32,6 +33,15 @@ backed by Neon Postgres.
 `DATABASE_URL` (see `local/neon`, gitignored) switches dev to the
 Neon Postgres backend. `cargo loco` is an alias for `cargo run --`
 (`.cargo/config.toml`).
+
+## Pages
+
+HTML pages are markdown files in `content/pages/`, embedded into the
+binary at compile time (`include_dir!`) and rendered by
+`src/views/pages.rs` through the shell at `src/views/pages/shell.html`.
+`index.md` serves `/`; `foo.md` serves `/foo`. Optional Jekyll-style
+front matter sets the hero: `title:` and `tagline:`. Edit a file and
+rebuild - no other steps.
 
 ## Scripts
 

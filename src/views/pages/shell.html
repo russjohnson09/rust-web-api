@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if title and title != app %}{{ title }} | {% endif %}{{ app }}</title>
+{% if tagline %}<meta name="description" content="{{ tagline }}">{% endif %}
+<style>
+  :root {
+    --bg: #f7f7fb;
+    --fg: #17181d;
+    --muted: #5c6470;
+    --accent: #4f6df5;
+    --accent-soft: #e9edfe;
+    --border: #e3e5ec;
+    --card: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1015;
+      --fg: #e9eaf0;
+      --muted: #9aa2b1;
+      --accent: #8ba0f8;
+      --accent-soft: #1b2138;
+      --border: #262b38;
+      --card: #161a22;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+      "Helvetica Neue", Arial, sans-serif;
+    background:
+      radial-gradient(60rem 30rem at 50% -10%, var(--accent-soft), transparent 70%),
+      var(--bg);
+    color: var(--fg);
+    line-height: 1.65;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .page {
+    width: 100%;
+    max-width: 44rem;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    flex: 1;
+  }
+  .hero { text-align: center; padding: 5rem 0 0.5rem; }
+  .hero h1 {
+    margin: 0;
+    font-size: clamp(2.25rem, 6vw, 3.5rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .tagline {
+    margin: 1rem auto 0;
+    max-width: 34rem;
+    font-size: 1.2rem;
+    color: var(--muted);
+  }
+  .content { padding: 3rem 0 2rem; }
+  .content > :first-child { margin-top: 0; }
+  .content h1 { font-size: 2rem; letter-spacing: -0.02em; }
+  .content h2 {
+    font-size: 1.5rem;
+    letter-spacing: -0.01em;
+    margin: 2.5rem 0 0.75rem;
+  }
+  .content h3 { font-size: 1.15rem; margin: 2rem 0 0.5rem; }
+  .content p, .content ul, .content ol { margin: 0.75rem 0; }
+  .content ul, .content ol { padding-left: 1.4rem; }
+  .content li { margin: 0.35rem 0; }
+  .content a { color: var(--accent); text-decoration: none; }
+  .content a:hover { text-decoration: underline; }
+  .content code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.875em;
+    background: var(--accent-soft);
+    border-radius: 0.3rem;
+    padding: 0.15em 0.4em;
+  }
+  .content pre {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 0.6rem;
+    padding: 1rem 1.25rem;
+    overflow-x: auto;
+  }
+  .content pre code { background: none; padding: 0; }
+  .content blockquote {
+    margin: 1rem 0;
+    padding: 0.25rem 1rem;
+    border-left: 3px solid var(--accent);
+    color: var(--muted);
+  }
+  .content table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+  .content th, .content td {
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+  }
+  .content th { background: var(--card); }
+  .content hr { border: 0; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+  .content img { max-width: 100%; border-radius: 0.5rem; }
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 1.5rem;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+  <main class="page">
+    {% if title %}
+    <header class="hero">
+      <h1>{{ title }}</h1>
+      {% if tagline %}<p class="tagline">{{ tagline }}</p>{% endif %}
+    </header>
+    {% endif %}
+    <div class="content">
+      {{ body | safe }}
+    </div>
+  </main>
+  <footer>Powered by {{ app }}</footer>
+</body>
+</html>
