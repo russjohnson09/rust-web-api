@@ -84,20 +84,18 @@ async fn send_startup_notification(ctx: &AppContext) {
     if to.is_empty() {
         return;
     }
-    let Some(mailer) = ctx.mailer.as_ref() else {
-        tracing::warn!("NOTIFY_RUST_APP_STARTUP_EMAIL set but no mailer is configured");
-        return;
-    };
     let text = format!("rust-web-api started (environment: {:?})", ctx.environment);
-    match mailer
-        .mail(&loco_rs::mailer::Email {
+    match crate::mailers::send(
+        ctx,
+        &loco_rs::mailer::Email {
             to: to.clone(),
             subject: "rust-web-api startup".to_string(),
             text: text.clone(),
             html: format!("<p>{text}</p>"),
             ..Default::default()
-        })
-        .await
+        },
+    )
+    .await
     {
         Ok(()) => tracing::info!(to, "startup notification email sent"),
         Err(e) => tracing::error!(to, error = %e, "startup notification email failed"),

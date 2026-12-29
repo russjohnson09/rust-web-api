@@ -20,7 +20,7 @@ impl AuthMailer {
     ///
     /// When email sending is failed
     pub async fn send_welcome(ctx: &AppContext, user: &users::Model) -> Result<()> {
-        Self::mail_template(
+        crate::mailers::send_template(
             ctx,
             &welcome,
             mailer::Args {
@@ -44,7 +44,7 @@ impl AuthMailer {
     ///
     /// When email sending is failed
     pub async fn forgot_password(ctx: &AppContext, user: &users::Model) -> Result<()> {
-        Self::mail_template(
+        crate::mailers::send_template(
             ctx,
             &forgot,
             mailer::Args {
@@ -68,7 +68,7 @@ impl AuthMailer {
     ///
     /// When email sending is failed
     pub async fn send_magic_link(ctx: &AppContext, user: &users::Model) -> Result<()> {
-        Self::mail_template(
+        crate::mailers::send_template(
             ctx,
             &magic_link,
             mailer::Args {
