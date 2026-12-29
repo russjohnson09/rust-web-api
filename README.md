@@ -20,6 +20,12 @@ container on Render's free tier.
 Set `TURSO_DATABASE_URL` + `TURSO_AUTH_TOKEN` to use a remote Turso
 database instead of `local.db`.
 
+## Scripts
+
+`scripts/` is a separate cargo project (non-deployed). One binary
+per script - `cargo run --bin smoke` from `scripts/` runs the smoke
+test against the live API (or `API_URL` / first arg to override).
+
 ## Docs
 
 | File | Contents |

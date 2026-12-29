@@ -1,0 +1,12 @@
+[package]
+name = "scripts"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Non-deployed utility scripts. One binary per script:
+# drop src/bin/<name>.rs in and run `cargo run --bin <name>` from here.
+
+[dependencies]
+ureq = { version = "3", features = ["json"] }
+serde_json = "1"
