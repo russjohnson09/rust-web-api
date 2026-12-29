@@ -15,6 +15,10 @@ server:
 workers:
   mode: ForegroundBlocking
 
+mailer:
+  # Deliveries are recorded in memory, not sent.
+  stub: true
+
 database:
   # sqlite file so `cargo test` runs with zero setup. The schema is
   # recreated on every boot for test isolation.
@@ -27,6 +31,12 @@ database:
   auto_migrate: true
   dangerously_truncate: false
   dangerously_recreate: true
+
+auth:
+  jwt:
+    # Test-only secret. Production reads JWT_SECRET from env.
+    secret: sWsNpiWwawgdtNV27Mrm
+    expiration: 604800 # 7 days
 
 settings:
   git_sha: 'test'

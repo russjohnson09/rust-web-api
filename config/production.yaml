@@ -1,7 +1,8 @@
 # Loco configuration - production
 # Anything secret or addressable takes no default: `get_env` with no
 # default fails at startup rather than silently falling back.
-# Required env: DATABASE_URL, PORT (injected by Render).
+# Required env: DATABASE_URL, JWT_SECRET, MAILER_* (Resend - see
+# docs/email.md). PORT is injected by Render.
 
 logger:
   enable: true
@@ -18,6 +19,18 @@ server:
 workers:
   mode: BackgroundAsync
 
+# Resend SMTP relay (docs/email.md): user is literally "resend",
+# password is the API key, host smtp.resend.com, port 465 (TLS).
+mailer:
+  smtp:
+    enable: true
+    host: <%= get_env(name="MAILER_HOST", default="smtp.resend.com") %>
+    port: <%= get_env(name="MAILER_PORT", default="465") %>
+    secure: true
+    auth:
+      user: <%= get_env(name="MAILER_USER", default="resend") %>
+      password: <%= get_env(name="MAILER_PASSWORD") %>
+
 database:
   uri: <%= get_env(name="DATABASE_URL") %>
   enable_logging: <%= get_env(name="DB_LOGGING", default="false") %>
@@ -30,6 +43,13 @@ database:
   auto_migrate: true
   dangerously_truncate: false
   dangerously_recreate: false
+
+auth:
+  jwt:
+    # Required: a secret committed to the repository is a secret your
+    # users can forge tokens with.
+    secret: <%= get_env(name="JWT_SECRET") %>
+    expiration: 604800 # 7 days
 
 settings:
   git_sha: '<%= get_env(name="RENDER_GIT_COMMIT", default="unknown") %>'

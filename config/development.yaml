@@ -15,6 +15,17 @@ server:
 workers:
   mode: BackgroundAsync
 
+mailer:
+  # Sending mail in development needs something listening on the port below.
+  # Run a local catcher -- `docker run -p 1025:1025 -p 8025:8025
+  # axllent/mailpit`, then read mail at http://localhost:8025.
+  # Or set `stub: true` here to record deliveries in memory instead.
+  smtp:
+    enable: true
+    host: <%= get_env(name="MAILER_HOST", default="localhost") %>
+    port: 1025
+    secure: false
+
 database:
   # Default is a local sqlite file for zero-setup dev; set DATABASE_URL
   # to the Neon postgres URL (see local/neon) for a real backend.
@@ -27,6 +38,12 @@ database:
   auto_migrate: true
   dangerously_truncate: false
   dangerously_recreate: false
+
+auth:
+  jwt:
+    # Dev-only secret. Production reads JWT_SECRET from env.
+    secret: wce348wwk4GS7Eud4xUh
+    expiration: 604800 # 7 days
 
 settings:
   git_sha: '<%= get_env(name="RENDER_GIT_COMMIT", default="dev") %>'

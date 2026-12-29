@@ -5,7 +5,7 @@ use loco_rs::{
     boot::{create_app, BootResult, StartMode},
     config::Config,
     controller::AppRoutes,
-    db::truncate_table,
+    db::{self, truncate_table},
     environment::Environment,
     task::Tasks,
     Result,
@@ -13,7 +13,10 @@ use loco_rs::{
 use migration::Migrator;
 use std::path::Path;
 
-use crate::{controllers, models::_entities::scores};
+use crate::{
+    controllers,
+    models::_entities::{scores, users},
+};
 
 pub struct App;
 #[async_trait]
@@ -48,6 +51,7 @@ impl Hooks for App {
         AppRoutes::with_default_routes()
             .add_route(controllers::status::routes())
             .add_route(controllers::scores::routes())
+            .add_route(controllers::auth::routes())
     }
 
     async fn connect_workers(_ctx: &AppContext, _queue: &Queue) -> Result<()> {
@@ -58,10 +62,13 @@ impl Hooks for App {
 
     async fn truncate(ctx: &AppContext) -> Result<()> {
         truncate_table(&ctx.db, scores::Entity).await?;
+        truncate_table(&ctx.db, users::Entity).await?;
         Ok(())
     }
 
-    async fn seed(_ctx: &AppContext, _base: &Path) -> Result<()> {
+    async fn seed(ctx: &AppContext, base: &Path) -> Result<()> {
+        db::seed::<users::ActiveModel>(&ctx.db, &base.join("users.yaml").display().to_string())
+            .await?;
         Ok(())
     }
 }

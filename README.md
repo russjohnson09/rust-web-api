@@ -14,6 +14,15 @@ backed by Neon Postgres.
 | `/_health`, `/_ping` | GET | Loco built-ins |
 | `/api/scores` | GET | Top 10 scores, JSON array |
 | `/api/scores` | POST | Submit `{"player": "...", "score": 123}` -> 201 |
+| `/api/auth/register` | POST | `{"name","email","password"}` -> user |
+| `/api/auth/login` | POST | `{"email","password"}` -> JWT |
+| `/api/auth/current` | GET | Current user (`Authorization: Bearer <jwt>`) |
+| `/api/auth/verify/{token}` | GET | Confirm email from verification link |
+| `/api/auth/forgot` | POST | `{"email"}` -> password-reset email |
+| `/api/auth/reset` | POST | `{"token","password"}` -> new password set |
+| `/api/auth/magic-link` | POST | `{"email"}` -> login link email |
+| `/api/auth/magic-link/{token}` | GET | Consume magic link -> JWT |
+| `/api/auth/resend-verification-mail` | POST | Resend the verify email |
 
 ## Run locally
 
