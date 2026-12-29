@@ -40,11 +40,13 @@ Loco's SMTP mailer otherwise (mailpit in dev, in-memory stub in tests).
    |---|---|
    | `RESEND_API_KEY` | the Resend API key (**required**; `MAILER_PASSWORD` also accepted) |
    | `JWT_SECRET` | random secret (**required**, e.g. `openssl rand -hex 32`) |
-   | `HOST` | `https://api.russjohnson09.com` (**required for links**) |
+   | `HOST` | `https://russjohnson09.com` (**required for links**) |
    | `MAILER_FROM` | sender once domain verified, e.g. `no-reply@russjohnson09.com` (optional) |
 
    `HOST` builds the links inside emails (reset link is
-   `{HOST}/reset#{token}`) - without it mails point at `localhost`.
+   `{HOST}/reset#{token}`). It must point at the **frontend**
+   (russjohnson09.com), not the API - the app owns the /reset and
+   /verify routes that consume the tokens.
    The `mailer.smtp` block in `config/production.yaml` remains only as
    the non-Resend fallback; it is unusable on Render free.
 
