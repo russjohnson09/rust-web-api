@@ -1,6 +1,7 @@
 /target
 local/
 *.db
+*.db-*
 *.sqlite
 *.sqlite-*
 **/config/local.yaml

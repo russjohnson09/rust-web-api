@@ -28,11 +28,6 @@ pub struct Status {
     git_sha: String,
 }
 
-#[debug_handler]
-async fn root() -> Result<Response> {
-    format::text("rust-web-api\n")
-}
-
 #[utoipa::path(
     get,
     path = "/health",
@@ -64,7 +59,6 @@ async fn status(State(ctx): State<AppContext>) -> Result<Response> {
 
 pub fn routes() -> Routes {
     Routes::new()
-        .add("/", get(root))
         .add("/health", get(health))
         .add("/status", get(status))
 }

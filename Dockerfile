@@ -8,6 +8,8 @@ WORKDIR /app
 COPY Cargo.toml Cargo.lock ./
 COPY migration ./migration
 COPY src ./src
+# Page markdown is embedded at compile time via include_dir!.
+COPY content ./content
 RUN BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
     cargo build --release --locked --bin rust_web_api-cli --target x86_64-unknown-linux-musl
 
