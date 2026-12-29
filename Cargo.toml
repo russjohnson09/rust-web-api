@@ -1,21 +1,55 @@
+[workspace]
+# scripts/ is a standalone, non-deployed cargo project — keep it out.
+exclude = ["scripts"]
+
 [package]
 name = "rust-web-api"
 version = "0.1.0"
 edition = "2021"
+publish = false
+default-run = "rust_web_api-cli"
+
+[workspace.dependencies]
+loco-rs = { version = "1.4", default-features = false }
 
 [dependencies]
-axum = "0.8"
-libsql = "0.10.0"
+loco-rs = { workspace = true, features = [
+  "cli",
+  "with-db",
+  "cache_inmem",
+  "worker",
+  "db-postgres",
+  "db-sqlite",
+  "compression",
+  "generators",
+] }
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal", "sync"] }
-tracing = "0.1"
-tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+serde_json = { version = "1" }
+tokio = { version = "1.45", default-features = false, features = [
+  "rt-multi-thread",
+] }
+async-trait = { version = "0.1" }
+axum = { version = "0.8" }
+tracing = { version = "0.1" }
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+migration = { path = "migration" }
+sea-orm = { version = "2.0", features = [
+  "sqlx-postgres",
+  "sqlx-sqlite",
+  "runtime-tokio-rustls",
+  "macros",
+] }
+chrono = { version = "0.4" }
+validator = { version = "0.20" }
+
+[[bin]]
+name = "rust_web_api-cli"
+path = "src/bin/main.rs"
 
 [dev-dependencies]
-tower = { version = "0.5", features = ["util"] }
+loco-rs = { workspace = true, features = ["testing-core"] }
+serial_test = { version = "3.1.1" }
 
-[profile.release]
-strip = true
-lto = true
-codegen-units = 1
+# Dependencies build without debug info; halves target/ size.
+[profile.dev.package."*"]
+debug = false

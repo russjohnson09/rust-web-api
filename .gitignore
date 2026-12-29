@@ -1,3 +1,10 @@
 /target
-local.db
+local/
 *.db
+*.sqlite
+*.sqlite-*
+**/config/local.yaml
+**/config/*.local.yaml
+debug/
+**/*.rs.bk
+*.pdb

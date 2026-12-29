@@ -32,9 +32,10 @@ https://rust-web-api.onrender.com).
 | Var | Purpose |
 |---|---|
 | `PORT` | Injected by Render (default 10000) - do not set |
-| `TURSO_DATABASE_URL` | `libsql://<db>-<org>.turso.io` |
-| `TURSO_AUTH_TOKEN` | DB-scoped token (`turso db tokens create`) |
-| `RUST_LOG` | `info` - enables the request/startup logs |
+| `DATABASE_URL` | Neon postgres URI (required; no default -> boot fails if unset) |
+| `RENDER_GIT_COMMIT` | Injected by Render -> surfaced at `/status` |
+| `LOCO_ENV` | Set to `production` in the Dockerfile |
+| `LOG_LEVEL` | optional, defaults `info` in prod |
 
 ## Free-tier limits to remember
 
@@ -42,8 +43,8 @@ https://rust-web-api.onrender.com).
   on wake (Rust binary helps - app-level start is ~ms, most of the
   time is Render's spin-up).
 - Ephemeral filesystem - `local.db` written on Render does NOT
-  survive spin-down. Real data must go to Turso.
+  survive spin-down. Real data must go to Neon.
 - Free Postgres expires after 30 days; free Key Value loses data on
-  restart. Neither is usable for persistence - hence external Turso.
+  restart. Neither is usable for persistence - hence external Neon.
 - 750 instance-hours/month across the workspace; spun-down time is
   free.

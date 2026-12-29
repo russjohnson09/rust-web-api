@@ -1,7 +1,8 @@
 # rust-web-api
 
-Small Rust HTTP API (axum + libsql/Turso), deployed as a Docker
-container on Render's free tier.
+Small HTTP API built on [Loco](https://loco.rs) (Rails for Rust:
+axum + SeaORM) deployed as a Docker container on Render's free tier,
+backed by Neon Postgres.
 
 ## Endpoints
 
@@ -10,16 +11,18 @@ container on Render's free tier.
 | `/` | GET | Banner |
 | `/health` | GET | `{"status":"ok"}` for platform health checks |
 | `/status` | GET | `build_time` + `git_sha` of the running build |
+| `/_health`, `/_ping` | GET | Loco built-ins |
 | `/api/scores` | GET | Top 10 scores, JSON array |
 | `/api/scores` | POST | Submit `{"player": "...", "score": 123}` -> 201 |
 
 ## Run locally
 
-    cargo run          # uses local.db (no config needed)
-    cargo test         # in-process route tests, no server needed
+    cargo loco start   # sqlite local.db by default (no config needed)
+    cargo test         # sqlite test DB, zero setup
 
-Set `TURSO_DATABASE_URL` + `TURSO_AUTH_TOKEN` to use a remote Turso
-database instead of `local.db`.
+`DATABASE_URL` (see `local/neon`, gitignored) switches dev to the
+Neon Postgres backend. `cargo loco` is an alias for `cargo run --`
+(`.cargo/config.toml`).
 
 ## Scripts
 
@@ -31,6 +34,8 @@ test against the live API (or `API_URL` / first arg to override).
 
 | File | Contents |
 |---|---|
-| `docs/datastore.md` | Turso/libsql setup, schema, env vars |
+| `AGENTS.md` | Repo rules + Loco doctrine pointer |
+| `.agents/skills/loco/` | Framework skill docs (API index, recipes) |
+| `docs/datastore.md` | Postgres/Neon + why Turso was dropped |
 | `docs/deployment.md` | Render deploy, custom domain, free-tier limits |
-| `docs/quality/goals.md` | arc42 quality requirements + how to write them |
+| `docs/quality/goals.md` | arc42 quality requirements |

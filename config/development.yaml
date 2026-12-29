@@ -1,0 +1,32 @@
+# Loco configuration - development
+
+logger:
+  enable: true
+  pretty_backtrace: true
+  level: <%= get_env(name="LOG_LEVEL", default="debug") %>
+  format: compact
+
+server:
+  port: <%= get_env(name="PORT", default="5150") %>
+  binding: <%= get_env(name="BINDING", default="localhost") %>
+  host: http://localhost
+  middlewares:
+
+workers:
+  mode: BackgroundAsync
+
+database:
+  # Default is a local sqlite file for zero-setup dev; set DATABASE_URL
+  # to the Neon postgres URL (see local/neon) for a real backend.
+  uri: <%= get_env(name="DATABASE_URL", default="sqlite://local.db?mode=rwc") %>
+  enable_logging: <%= get_env(name="DB_LOGGING", default="false") %>
+  connect_timeout: <%= get_env(name="DB_CONNECT_TIMEOUT", default="500") %>
+  idle_timeout: <%= get_env(name="DB_IDLE_TIMEOUT", default="500") %>
+  min_connections: <%= get_env(name="DB_MIN_CONNECTIONS", default="1") %>
+  max_connections: <%= get_env(name="DB_MAX_CONNECTIONS", default="5") %>
+  auto_migrate: true
+  dangerously_truncate: false
+  dangerously_recreate: false
+
+settings:
+  git_sha: '<%= get_env(name="RENDER_GIT_COMMIT", default="dev") %>'

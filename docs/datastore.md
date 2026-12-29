@@ -1,56 +1,34 @@
-# Datastore: Turso (libsql)
+# Datastore: Neon Postgres (SeaORM)
 
 Checked 2026-12-29.
 
-## What it is
+## Current setup
 
-- Turso = managed SQLite-compatible databases (libSQL engine).
-  One product, one shape: "a database" is the unit - no KV/document
-  store offered. Free tier: 100 DBs, 5 GB storage, 500M row
-  reads/mo. Now part of Supabase (terms as of Dec 2026).
-- This service uses the `libsql` crate (v0.10). Connection modes:
-  - `Builder::new_remote(url, token)` - HTTPS to Turso
-  - `Builder::new_local(path)` - plain local sqlite file
-  - (unused) `new_remote_replica` - local file synced to remote;
-    worth revisiting if read latency matters
+- **Prod**: Neon serverless Postgres (free tier: 1 GB/project,
+  scale-to-zero compute, 100 CU-hrs/mo). Connection string lives in
+  Render env `DATABASE_URL`; local copy in `local/neon` (gitignored).
+- **Dev**: sqlite `local.db` (zero-setup default in
+  `config/development.yaml`); `DATABASE_URL` switches to Neon.
+- **Test**: sqlite file, `dangerously_recreate` for isolation.
+- **ORM**: SeaORM 2 via Loco. Entities `src/models/_entities/`
+  (generated, never edit); domain logic `src/models/scores.rs`;
+  migrations in `migration/` run on boot (`auto_migrate`).
 
-## Connection selection (src/main.rs `connect()`)
+## Why not Turso/libsql (previous choice)
 
-- `TURSO_DATABASE_URL` + `TURSO_AUTH_TOKEN` both set -> remote Turso
-- otherwise -> `local.db` in the working dir (gitignored). This is
-  the intended local-dev path; nothing to configure.
-
-## Schema
-
-- `scores(id INTEGER PK, player TEXT, score INTEGER)` created with
-  `CREATE TABLE IF NOT EXISTS` at startup in `connect()`. No
-  migration tool yet - revisit if schema grows beyond a table or two.
-
-## Token hygiene
-
-- Create a DB-scoped token: `turso db tokens create rust-web-api-prod`
-- Token lives only in Render env vars (write-only after save) and
-  optionally a local gitignored file. Never log env vars, never
-  commit them.
-
-## Why Turso is hard to use (with ORMs)
-
-Checked 2026-12-29. Source: SeaQL/sea-orm issue #2763, Turso docs.
+The first iteration used Turso (`libsql` crate). Constraints that
+killed it once an ORM was wanted:
 
 - **Remote Turso speaks hrana** (`libsql://` over HTTP/WebSocket) -
-  a protocol only the `libsql` crate implements. sqlx does NOT speak
-  it, and every Rust ORM (SeaORM, Diesel) sits on sqlx or its own
-  sync driver. No official SeaORM libsql backend exists; maintainers
-  suggest generating SQL via sea-query and executing through libsql
-  bindings by hand.
-- **Community adapters are immature** (as of Dec 2026):
-  `sea-orm-turso-driver` is embedded Limbo only (no remote), and
-  `gproxy-seaorm`'s `LibsqlConnection` lacks `TransactionTrait`
-  (no interactive transactions). Both are ~0.1.x - fails the
-  well-aged-deps rule.
-- **Local `.db` files are plain SQLite** - SeaORM's
-  `sqlite://` driver opens them fine. So ORMs work for local dev
-  but NOT for the remote managed DB: split-brain drivers.
-- **If an ORM becomes a requirement** (e.g. moving to Loco/SeaORM):
-  the clean path is Neon Postgres (free tier, sqlx-native), not a
-  Turso adapter. Do not adopt a 0.1.x adapter for prod data.
+  only the `libsql` crate implements it. sqlx does NOT, and every
+  Rust ORM sits on sqlx or a sync driver. No official SeaORM libsql
+  backend (SeaQL/sea-orm#2763, still open).
+- Community adapters are ~0.1.x (Dec 2026): `sea-orm-turso-driver`
+  is embedded-Limbo only; `gproxy-seaorm`'s `LibsqlConnection`
+  lacks `TransactionTrait`. Fails the well-aged-deps rule.
+- Local `.db` files ARE plain sqlite (SeaORM `sqlite://` works) -
+  but that gives split-brain drivers between dev and prod.
+
+Revisit if SeaORM ships a first-class libsql backend or Turso's
+Postgres-compatible surface matures. The `local.db` fallback pattern
+was kept (as the dev/test sqlite path).
