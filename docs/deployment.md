@@ -12,6 +12,16 @@ https://rust-web-api.onrender.com).
   Dockerfile on every push.
 - Auto-deploy on push to `main` (Settings -> Build & Deploy).
   Each build consumes free pipeline minutes - batch pushes.
+- **Auto-deploy requires the GitHub App connection.** A service
+  created by pasting a "public git repository" URL clones fine but
+  gets NO push webhook - builds never trigger even though the
+  Auto-Deploy toggle says "on commit". Symptom: pushes land, no
+  deploy starts; fix by recreating the service via Git Provider ->
+  GitHub. Verify the repo has a webhook/`gh api repos/.../hooks`.
+- Saving env vars triggers a redeploy of the SAME commit.
+- `/status` returns `build_time` (baked at image build) +
+  `git_sha` (`RENDER_GIT_COMMIT`) - use it to confirm which build
+  is live: `cargo run --bin smoke` in `scripts/` prints it.
 - DNS: CNAME `api` -> `rust-web-api.onrender.com` at Namecheap
   (registrar-servers.com). Render manages the TLS cert after domain
   verification. Verification can fail on stale NXDOMAIN caches -

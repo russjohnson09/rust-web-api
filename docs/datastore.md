@@ -32,3 +32,25 @@ Checked 2026-12-29.
 - Token lives only in Render env vars (write-only after save) and
   optionally a local gitignored file. Never log env vars, never
   commit them.
+
+## Why Turso is hard to use (with ORMs)
+
+Checked 2026-12-29. Source: SeaQL/sea-orm issue #2763, Turso docs.
+
+- **Remote Turso speaks hrana** (`libsql://` over HTTP/WebSocket) -
+  a protocol only the `libsql` crate implements. sqlx does NOT speak
+  it, and every Rust ORM (SeaORM, Diesel) sits on sqlx or its own
+  sync driver. No official SeaORM libsql backend exists; maintainers
+  suggest generating SQL via sea-query and executing through libsql
+  bindings by hand.
+- **Community adapters are immature** (as of Dec 2026):
+  `sea-orm-turso-driver` is embedded Limbo only (no remote), and
+  `gproxy-seaorm`'s `LibsqlConnection` lacks `TransactionTrait`
+  (no interactive transactions). Both are ~0.1.x - fails the
+  well-aged-deps rule.
+- **Local `.db` files are plain SQLite** - SeaORM's
+  `sqlite://` driver opens them fine. So ORMs work for local dev
+  but NOT for the remote managed DB: split-brain drivers.
+- **If an ORM becomes a requirement** (e.g. moving to Loco/SeaORM):
+  the clean path is Neon Postgres (free tier, sqlx-native), not a
+  Turso adapter. Do not adopt a 0.1.x adapter for prod data.
