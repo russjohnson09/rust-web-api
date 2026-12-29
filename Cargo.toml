@@ -49,7 +49,7 @@ validator = { version = "0.20" }
 ureq = { version = "3.6.1", features = ["json"] }
 tera = "2.4"
 utoipa = "6.0.0"
-utoipa-swagger-ui = { version = "10.0.2", features = ["axum"] }
+utoipa-swagger-ui = { version = "10.0.2", features = ["axum", "vendored"] }
 
 [[bin]]
 name = "rust_web_api-cli"
