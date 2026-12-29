@@ -34,6 +34,21 @@ fn main() -> ExitCode {
         }
     }
 
+    // 1b. status (build identity)
+    match ureq::get(&format!("{base}/status")).call() {
+        Ok(mut res) => {
+            let body = res.body_mut().read_to_string().unwrap_or_default();
+            ok &= check(
+                "GET /status",
+                body.contains("build_time"),
+                &body.chars().take(120).collect::<String>(),
+            );
+        }
+        Err(e) => {
+            ok &= check("GET /status", false, &e.to_string());
+        }
+    }
+
     // 2. submit a score
     let player = format!("smoke-{}", std::process::id());
     let payload = serde_json::json!({ "player": player, "score": 123 });

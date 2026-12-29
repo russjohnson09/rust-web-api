@@ -9,6 +9,7 @@ container on Render's free tier.
 |---|---|---|
 | `/` | GET | Banner |
 | `/health` | GET | `{"status":"ok"}` for platform health checks |
+| `/status` | GET | `build_time` + `git_sha` of the running build |
 | `/api/scores` | GET | Top 10 scores, JSON array |
 | `/api/scores` | POST | Submit `{"player": "...", "score": 123}` -> 201 |
 
@@ -32,3 +33,4 @@ test against the live API (or `API_URL` / first arg to override).
 |---|---|
 | `docs/datastore.md` | Turso/libsql setup, schema, env vars |
 | `docs/deployment.md` | Render deploy, custom domain, free-tier limits |
+| `docs/quality/goals.md` | arc42 quality requirements + how to write them |

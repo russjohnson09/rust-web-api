@@ -21,9 +21,21 @@ struct Score {
     score: i64,
 }
 
+const BUILD_TIME: &str = match option_env!("BUILD_TIME") {
+    Some(t) => t,
+    None => "dev-build",
+};
+
 #[derive(Serialize)]
 struct Health {
     status: &'static str,
+}
+
+#[derive(Serialize)]
+struct Status {
+    status: &'static str,
+    build_time: &'static str,
+    git_sha: String,
 }
 
 struct ApiError(libsql::Error);
@@ -42,6 +54,14 @@ impl IntoResponse for ApiError {
 
 async fn health() -> Json<Health> {
     Json(Health { status: "ok" })
+}
+
+async fn status() -> Json<Status> {
+    Json(Status {
+        status: "ok",
+        build_time: BUILD_TIME,
+        git_sha: std::env::var("RENDER_GIT_COMMIT").unwrap_or_else(|_| "unknown".into()),
+    })
 }
 
 async fn root() -> &'static str {
@@ -81,6 +101,7 @@ fn app(state: AppState) -> Router {
     Router::new()
         .route("/", get(root))
         .route("/health", get(health))
+        .route("/status", get(status))
         .route("/api/scores", get(list_scores).post(submit_score))
         .with_state(state)
 }
