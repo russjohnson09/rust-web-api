@@ -1,7 +1,7 @@
 use crate::models::_entities::scores::Model;
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, utoipa::ToSchema)]
 pub struct ScoreResponse {
     pub id: i32,
     pub player: String,

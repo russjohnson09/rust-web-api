@@ -16,13 +16,13 @@ fn default_git_sha() -> String {
     "unknown".into()
 }
 
-#[derive(Serialize)]
-struct Health {
+#[derive(Serialize, utoipa::ToSchema)]
+pub struct Health {
     status: &'static str,
 }
 
-#[derive(Serialize)]
-struct Status {
+#[derive(Serialize, utoipa::ToSchema)]
+pub struct Status {
     status: &'static str,
     build_time: &'static str,
     git_sha: String,
@@ -33,11 +33,21 @@ async fn root() -> Result<Response> {
     format::text("rust-web-api\n")
 }
 
+#[utoipa::path(
+    get,
+    path = "/health",
+    responses((status = 200, description = "Liveness check", body = Health))
+)]
 #[debug_handler]
 async fn health() -> Result<Response> {
     format::json(Health { status: "ok" })
 }
 
+#[utoipa::path(
+    get,
+    path = "/status",
+    responses((status = 200, description = "Build identity of the running deploy", body = Status))
+)]
 #[debug_handler]
 async fn status(State(ctx): State<AppContext>) -> Result<Response> {
     let git_sha = ctx

@@ -19,29 +19,38 @@ fn get_allow_email_domain_re() -> &'static Regex {
     })
 }
 
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Debug, Deserialize, Serialize, utoipa::ToSchema)]
 pub struct ForgotParams {
     pub email: String,
 }
 
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Debug, Deserialize, Serialize, utoipa::ToSchema)]
 pub struct ResetParams {
     pub token: String,
     pub password: String,
 }
 
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Debug, Deserialize, Serialize, utoipa::ToSchema)]
 pub struct MagicLinkParams {
     pub email: String,
 }
 
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Debug, Deserialize, Serialize, utoipa::ToSchema)]
 pub struct ResendVerificationParams {
     pub email: String,
 }
 
 /// Register function creates a new user with the given parameters and sends a
 /// welcome email to the user
+#[utoipa::path(
+    post,
+    path = "/api/auth/register",
+    request_body = RegisterParams,
+    responses(
+        (status = 200, description = "User registered; verification email sent"),
+        (status = 400, description = "Invalid input")
+    )
+)]
 #[debug_handler]
 async fn register(
     State(ctx): State<AppContext>,
@@ -73,6 +82,15 @@ async fn register(
 
 /// Verify register user. if the user not verified his email, he can't login to
 /// the system.
+#[utoipa::path(
+    get,
+    path = "/api/auth/verify/{token}",
+    params(("token" = String, Path, description = "Email verification token")),
+    responses(
+        (status = 200, description = "Email verified"),
+        (status = 400, description = "Invalid or expired token")
+    )
+)]
 #[debug_handler]
 async fn verify(State(ctx): State<AppContext>, Path(token): Path<String>) -> Result<Response> {
     let Ok(user) = users::Model::find_by_verification_token(&ctx.db, &token).await else {
@@ -94,6 +112,12 @@ async fn verify(State(ctx): State<AppContext>, Path(token): Path<String>) -> Res
 /// and send email to the user. In case the email not found in our DB, we are
 /// returning a valid request for security reasons (not exposing users DB
 /// list).
+#[utoipa::path(
+    post,
+    path = "/api/auth/forgot",
+    request_body = ForgotParams,
+    responses((status = 200, description = "Reset email sent if the account exists"))
+)]
 #[debug_handler]
 async fn forgot(
     State(ctx): State<AppContext>,
@@ -116,6 +140,15 @@ async fn forgot(
 }
 
 /// reset user password by the given parameters
+#[utoipa::path(
+    post,
+    path = "/api/auth/reset",
+    request_body = ResetParams,
+    responses(
+        (status = 200, description = "Password updated"),
+        (status = 400, description = "Invalid or expired token")
+    )
+)]
 #[debug_handler]
 async fn reset(State(ctx): State<AppContext>, Json(params): Json<ResetParams>) -> Result<Response> {
     let Ok(user) = users::Model::find_by_reset_token(&ctx.db, &params.token).await else {
@@ -133,6 +166,15 @@ async fn reset(State(ctx): State<AppContext>, Json(params): Json<ResetParams>) -
 }
 
 /// Creates a user login and returns a token
+#[utoipa::path(
+    post,
+    path = "/api/auth/login",
+    request_body = LoginParams,
+    responses(
+        (status = 200, description = "JWT issued", body = LoginResponse),
+        (status = 401, description = "Invalid credentials or unverified email")
+    )
+)]
 #[debug_handler]
 async fn login(State(ctx): State<AppContext>, Json(params): Json<LoginParams>) -> Result<Response> {
     let Ok(user) = users::Model::find_by_email(&ctx.db, &params.email).await else {
@@ -158,6 +200,15 @@ async fn login(State(ctx): State<AppContext>, Json(params): Json<LoginParams>) -
     format::json(LoginResponse::new(&user, &token))
 }
 
+#[utoipa::path(
+    get,
+    path = "/api/auth/current",
+    security(("bearerAuth" = [])),
+    responses(
+        (status = 200, description = "Current user", body = CurrentResponse),
+        (status = 401, description = "Missing or invalid token")
+    )
+)]
 #[debug_handler]
 async fn current(auth: auth::JWT, State(ctx): State<AppContext>) -> Result<Response> {
     let user = users::Model::find_by_pid(&ctx.db, &auth.claims.pid).await?;
@@ -178,6 +229,12 @@ async fn current(auth: auth::JWT, State(ctx): State<AppContext>) -> Result<Respo
 ///    If invalid or expired, an unauthorized response is returned.
 ///
 /// This flow enhances security by avoiding traditional passwords and providing a seamless login experience.
+#[utoipa::path(
+    post,
+    path = "/api/auth/magic-link",
+    request_body = MagicLinkParams,
+    responses((status = 200, description = "Magic link email sent if the account exists"))
+)]
 async fn magic_link(
     State(ctx): State<AppContext>,
     Json(params): Json<MagicLinkParams>,
@@ -205,6 +262,15 @@ async fn magic_link(
 }
 
 /// Verifies a magic link token and authenticates the user.
+#[utoipa::path(
+    get,
+    path = "/api/auth/magic-link/{token}",
+    params(("token" = String, Path, description = "Magic link token from the email")),
+    responses(
+        (status = 200, description = "Authenticated", body = LoginResponse),
+        (status = 401, description = "Invalid or expired token")
+    )
+)]
 async fn magic_link_verify(
     Path(token): Path<String>,
     State(ctx): State<AppContext>,
@@ -226,6 +292,15 @@ async fn magic_link_verify(
     format::json(LoginResponse::new(&user, &token))
 }
 
+#[utoipa::path(
+    post,
+    path = "/api/auth/resend-verification-mail",
+    request_body = ResendVerificationParams,
+    responses(
+        (status = 200, description = "Verification email re-sent"),
+        (status = 400, description = "Already verified")
+    )
+)]
 #[debug_handler]
 async fn resend_verification_email(
     State(ctx): State<AppContext>,

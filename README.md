@@ -48,3 +48,9 @@ test against the live API (or `API_URL` / first arg to override).
 | `docs/datastore.md` | Postgres/Neon + why Turso was dropped |
 | `docs/deployment.md` | Render deploy, custom domain, free-tier limits |
 | `docs/quality/goals.md` | arc42 quality requirements |
+
+## API docs
+
+OpenAPI 3.1 spec at `/api-docs/openapi.json` and Swagger UI at `/api-docs`
+- point frontend codegen (openapi-generator, orval, openapi-typescript)
+at the JSON URL.

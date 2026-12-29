@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 pub use super::_entities::scores::{self, ActiveModel, Entity, Model};
 
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Debug, Deserialize, Serialize, utoipa::ToSchema)]
 pub struct ScoreParams {
     pub player: String,
     pub score: i32,

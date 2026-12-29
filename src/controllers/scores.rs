@@ -5,12 +5,26 @@ use crate::{
 use axum::http::StatusCode;
 use loco_rs::prelude::*;
 
+#[utoipa::path(
+    get,
+    path = "/api/scores",
+    responses((status = 200, description = "Top 10 scores, descending", body = [ScoreResponse]))
+)]
 #[debug_handler]
 async fn list(State(ctx): State<AppContext>) -> Result<Response> {
     let scores = Model::top(&ctx.db, 10).await?;
     format::json(scores.iter().map(ScoreResponse::from).collect::<Vec<_>>())
 }
 
+#[utoipa::path(
+    post,
+    path = "/api/scores",
+    request_body = ScoreParams,
+    responses(
+        (status = 201, description = "Score stored", body = ScoreResponse),
+        (status = 400, description = "Validation failed")
+    )
+)]
 #[debug_handler]
 async fn create(
     State(ctx): State<AppContext>,

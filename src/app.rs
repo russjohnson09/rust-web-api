@@ -55,6 +55,14 @@ impl Hooks for App {
             .add_route(controllers::auth::routes())
     }
 
+    async fn after_routes(router: axum::Router, _ctx: &AppContext) -> Result<axum::Router> {
+        use utoipa::OpenApi;
+        Ok(router.merge(
+            utoipa_swagger_ui::SwaggerUi::new("/api-docs")
+                .url("/api-docs/openapi.json", crate::docs::ApiDoc::openapi()),
+        ))
+    }
+
     async fn connect_workers(_ctx: &AppContext, _queue: &Queue) -> Result<()> {
         Ok(())
     }

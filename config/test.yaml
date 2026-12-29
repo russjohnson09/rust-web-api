@@ -11,6 +11,12 @@ server:
   binding: localhost
   host: http://localhost
   middlewares:
+    cors:
+      enable: true
+      allow_origins: ["*"]
+      allow_headers: ["*"]
+      allow_methods: ["GET", "POST", "OPTIONS"]
+      allow_credentials: false
 
 workers:
   mode: ForegroundBlocking
